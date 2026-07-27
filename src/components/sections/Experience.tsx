@@ -95,12 +95,9 @@ export function ExperienceSection() {
                     {entry.bullets.map((b) => (
                       <li
                         key={b}
-                        className="flex gap-2 text-sm leading-relaxed text-[--fg-secondary]"
+                        className="flex gap-3 text-sm leading-relaxed text-[--fg-secondary]"
                       >
-                        <span
-                          className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[--fg-muted]"
-                          aria-hidden
-                        />
+                        <span className="shrink-0 text-[--fg-muted]" aria-hidden>•</span>
                         {b}
                       </li>
                     ))}

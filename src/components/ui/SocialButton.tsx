@@ -12,12 +12,13 @@ export default function SocialButton({
   label: string;
 }) {
   const external = !href.startsWith("mailto:") && !href.startsWith("/");
+  const isPdf = href.endsWith(".pdf");
 
   return (
     <a
       href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
+      target={external || isPdf ? "_blank" : undefined}
+      rel={external || isPdf ? "noopener noreferrer" : undefined}
       aria-label={label}
       title={label}
       className="group relative inline-flex h-9 w-9 items-center justify-center rounded-md text-[--fg-muted] transition-colors duration-150 hover:bg-[--bg-card] hover:text-[--fg]"

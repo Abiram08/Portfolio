@@ -60,49 +60,17 @@ export function ContributionHeatmap({
     );
   }
 
-  const hasStats =
-    longestStreak !== undefined ||
-    currentStreak !== undefined ||
-    orgsContributed !== undefined;
-
   return (
     <div className="w-full min-w-0">
-      {hasStats ? (
-        <div className="mb-6 flex flex-wrap gap-x-8 gap-y-4">
-          {[
-            {
-              label: "Total Contributions",
-              value: totalContributions.toLocaleString(),
-            },
-            {
-              label: "Longest Streak",
-              value:
-                longestStreak !== undefined ? `${longestStreak}d` : "—",
-            },
+      <div className="mb-5">
+        <p className="text-[10px] font-medium uppercase tracking-wide text-[--fg-muted]">
+          Contributions
+        </p>
+        <p className="mt-0.5 font-display text-2xl font-semibold tabular-nums text-[--fg]">
+          {totalContributions.toLocaleString()}
+        </p>
+      </div>
 
-          ].map((stat) => (
-            <div key={stat.label}>
-              <p className="text-[10px] uppercase tracking-wide text-[--fg-muted]">
-                {stat.label}
-              </p>
-              <p className="mt-1 font-display text-xl font-semibold tabular-nums text-[--fg]">
-                {stat.value}
-              </p>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="mb-5">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-[--fg-muted]">
-            Contributions
-          </p>
-          <p className="mt-0.5 font-display text-2xl font-semibold tabular-nums text-[--fg]">
-            {totalContributions.toLocaleString()}
-          </p>
-        </div>
-      )}
-
-      <div className="w-full min-w-0">
         <div className="mb-1 flex w-full gap-0.5">
           <span className="w-3 shrink-0" aria-hidden />
           <div className="flex min-w-0 flex-1 gap-0.5">
@@ -185,11 +153,10 @@ export function ContributionHeatmap({
           ))}
           <span className="ml-0.5 text-[9px] text-[--fg-muted]">More</span>
         </div>
-      </div>
 
-      <p className="mt-2 text-[10px] text-[--fg-muted]">
-        {totalContributions.toLocaleString()} contributions in the last year
-      </p>
-    </div>
+        <p className="mt-2 text-[10px] text-[--fg-muted]">
+          {totalContributions.toLocaleString()} contributions in the last year
+        </p>
+      </div>
   );
 }

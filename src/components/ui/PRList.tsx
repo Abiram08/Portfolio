@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { GitMerge, GitPullRequest, GitPullRequestClosed } from "lucide-react";
 import type { MergedPR } from "@/lib/github";
 import { ViewAllButton } from "@/components/ui/ViewAllButton";
 
@@ -12,7 +13,13 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "closed", label: "Closed" },
 ];
 
-const DOT: Record<Filter, string> = {
+const PR_ICONS: Record<Filter, typeof GitMerge> = {
+  merged: GitMerge,
+  open: GitPullRequest,
+  closed: GitPullRequestClosed,
+};
+
+const PR_COLORS: Record<Filter, string> = {
   merged: "var(--orange)",
   open: "var(--blue)",
   closed: "var(--fg-muted)",
@@ -84,11 +91,12 @@ export function PRList({
                 rel="noopener noreferrer"
                 className="group flex items-start gap-3 rounded-md px-3 py-3.5 transition-colors duration-150 hover:bg-[--bg-card]"
               >
-                <span
-                  className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-                  style={{ background: DOT[pr.state] }}
-                  aria-hidden
-                />
+                <span className="mt-0.5 shrink-0" style={{ color: PR_COLORS[pr.state] }} aria-hidden>
+                  {(() => {
+                    const Icon = PR_ICONS[pr.state];
+                    return <Icon size={16} strokeWidth={1.75} />;
+                  })()}
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium leading-snug text-[--fg] transition-colors group-hover:text-[--fg]">
                     {pr.title}

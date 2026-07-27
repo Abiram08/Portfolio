@@ -2,18 +2,18 @@ export const EXPERIENCE = [
   {
     role: "Open Source Contributor",
     org: "WoC 5.0",
-    period: "Feb 2026 – Present",
+    period: "Feb 2026 – Apr 2026",
     location: "Remote",
     employment: "Part-time",
-    current: true,
+    current: false,
     description:
-      "Selected contributor for Winter of Code 5.0, contributing to open-source projects and mentoring first-time contributors.",
+      "Selected and worked on the project vacanza/python-holidays — an open world holidays framework for Python.",
     bullets: [
-      "3 PRs merged to vacanza/python-holidays — Tamil Nadu + Andhra Pradesh & Telangana holiday localizations",
-      "Active across 5+ open source organizations including sktime-mcp and SHAP proposals",
+      "2 PRs merged for Tamil Nadu and Telangana holiday localizations",
+      "1 PR merged for a Tibetan calendar generator",
       "Reviewed issues and mentored first-time contributors during the program",
     ],
-    chips: ["3 PRs Merged", "5+ Orgs", "Python", "L10n"],
+    chips: ["3 PRs Merged", "Vacanza", "Python", "L10n"],
     stack: [
       { icon: "python", color: "3776AB", name: "Python" },
       { icon: "git", color: "F05032", name: "Git" },

@@ -8,11 +8,14 @@ export function QuoteSection() {
         &ldquo;
       </span>
       <blockquote className="text-base md:text-lg text-[--fg-secondary] leading-relaxed mt-1 max-w-[36ch] font-display mx-auto">
-        Obsession eclipses talent, every single time.
+        Obsession beats talent.
       </blockquote>
-      <cite className="not-italic text-xs text-[--fg-muted] mt-4 block">
-        — unknown
-      </cite>
+      <span
+        className="text-3xl leading-none text-[--fg-muted]"
+        aria-hidden="true"
+      >
+        &rdquo;
+      </span>
     </section>
   );
 }

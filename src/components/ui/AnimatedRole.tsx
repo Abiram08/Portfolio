@@ -5,8 +5,9 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const ROLES = [
   "Frontend Engineer",
-  "Open Source Contributor",
-  "Design Engineer",
+  "Open Source",
+  "Design Engineer (Learning)",
+  "Software Engineer",
 ] as const;
 
 export function AnimatedRole() {

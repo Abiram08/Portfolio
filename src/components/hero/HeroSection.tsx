@@ -1,20 +1,15 @@
 "use client";
 
-import { Github, Linkedin, Mail, FileText, X } from "lucide-react";
+import { Github, Mail, FileText, X } from "lucide-react";
 import { motion } from "motion/react";
 import SocialButton from "@/components/ui/SocialButton";
 import { AnimatedRole } from "@/components/ui/AnimatedRole";
 
 const SOCIALS = [
   { href: "https://github.com/Abiram08", icon: Github, label: "GitHub" },
-  {
-    href: "https://linkedin.com/in/nellai-abiram",
-    icon: Linkedin,
-    label: "LinkedIn",
-  },
-  { href: "https://x.com/AbiramNellai", icon: X, label: "X" },
+  { href: "https://x.com/abiram028", icon: X, label: "X" },
   { href: "mailto:nellaiabiram08@gmail.com", icon: Mail, label: "Email" },
-  { href: "/resume.pdf", icon: FileText, label: "Resume" },
+  { href: "/images/Abiram.pdf", icon: FileText, label: "Resume" },
 ];
 
 const ease = [0.25, 1, 0.5, 1] as const;
@@ -30,7 +25,7 @@ export default function HeroSection() {
           className="shrink-0"
         >
           <div
-            className="h-16 w-16 overflow-hidden rounded-md sm:h-[4.5rem] sm:w-[4.5rem]"
+            className="h-16 w-16 overflow-hidden rounded-full sm:h-[4.5rem] sm:w-[4.5rem]"
             style={{
               border: "1px solid var(--line)",
               background: "var(--bg-card)",

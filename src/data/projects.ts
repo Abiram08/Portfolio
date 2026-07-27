@@ -25,11 +25,11 @@ export const PROJECTS: Project[] = [
     name: "scaff",
     tagline: "Pi-simple Harness research agent",
     description:
-      "Rust CLI research agent. Four tools, one loop, cited answers with confidence. Corpus-first Harness Q&A — Markdown reports, not generated code.",
+      "Rust CLI research agent. Four tools, one loop, cited answers.",
     bullets: [
-      "One agent loop — LLM calls tools until finish",
-      "Four tools: search_corpus · web_search · fetch_url · finish",
-      "ask / compare / howto with source citations",
+      "One agent loop, LLM calls tools until finish",
+      "Four tools: search_corpus, web_search, fetch_url, finish",
+      "ask, compare, howto with source citations",
     ],
     stack: [
       { icon: "rust", color: "ffffff", name: "Rust" },
@@ -46,7 +46,7 @@ export const PROJECTS: Project[] = [
     name: "ChatUI",
     tagline: "Python library for AI chatbot UIs",
     description:
-      "A simple Python library for building AI chatbot UIs. No React, no frontend build — write Python, get a streaming browser chat interface.",
+      "Python library for AI chatbot UIs. Write Python, get a streaming browser interface.",
     bullets: [
       "from chatui import chat; chat()",
       "Groq, OpenAI, Anthropic, Ollama",
@@ -66,12 +66,12 @@ export const PROJECTS: Project[] = [
     featured: true,
   },
   {
-    name: "ContextVault",
+    name: "context-mem",
     tagline: "Local MCP memory for coding agents",
     description:
-      "Local MCP memory with a small-codebase context engine. SQLite + FTS5 on your machine — start, remember, recall. Fully Python. No cloud.",
+      "Local MCP memory with SQLite + FTS5. start, remember, recall. No cloud.",
     bullets: [
-      "Three MCP tools: start · remember · recall",
+      "Three MCP tools: start, remember, recall",
       "FTS5 multi-signal ranking, no embeddings",
       "Session context packs for Claude, Cursor, OpenCode",
     ],

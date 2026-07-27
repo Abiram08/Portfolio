@@ -18,12 +18,12 @@ export function QuoteAndVisitor() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 md:divide-x md:divide-[--line]">
       <div className="flex flex-col justify-center py-2 md:pr-8">
-        <blockquote className="font-display text-lg leading-snug text-[--fg] sm:text-xl">
-          Obsession eclipses talent, every single time.
+        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[--fg-muted]">
+          <span className="mr-2 font-mono tabular-nums opacity-50">#7</span>Quote
+        </p>
+        <blockquote className="mt-3 font-display text-lg leading-snug text-[--fg] sm:text-xl">
+          &ldquo;Obsession beats talent.&rdquo;
         </blockquote>
-        <cite className="mt-4 block text-[11px] not-italic uppercase tracking-[0.14em] text-[--fg-muted]">
-          unknown
-        </cite>
       </div>
 
       <div
@@ -53,7 +53,7 @@ export function QuoteAndVisitor() {
             visitor
           </p>
         )}
-        <p className="mt-1.5 text-xs text-[--fg-muted]">No prize, just vibes.</p>
+
       </div>
     </div>
   );
