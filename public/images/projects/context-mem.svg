@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="750">
+      <stop stop-color="#080808"/>
+      <stop offset="1" stop-color="#0a0a0b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="0%" r="65%">
+      <stop stop-color="#EA580C" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#EA580C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mem-1" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="rgba(234,88,12,0.12)"/>
+      <stop offset="1" stop-color="rgba(234,88,12,0.04)"/>
+    </linearGradient>
+    <linearGradient id="mem-2" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="rgba(59,130,246,0.08)"/>
+      <stop offset="1" stop-color="rgba(59,130,246,0.02)"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg)"/>
+  <rect width="1200" height="750" fill="url(#glow)"/>
+
+  <!-- Terminal window -->
+  <rect x="80" y="80" width="1040" height="590" rx="12" fill="#0a0a0a" stroke="rgba(255,255,255,0.08)"/>
+  <rect x="80" y="80" width="1040" height="42" rx="12" fill="#111111"/>
+  <rect x="80" y="110" width="1040" height="12" fill="#111111"/>
+
+  <!-- Traffic lights -->
+  <circle cx="112" cy="101" r="5.5" fill="#ff5f57"/>
+  <circle cx="134" cy="101" r="5.5" fill="#febc2e"/>
+  <circle cx="156" cy="101" r="5.5" fill="#28c840"/>
+
+  <text x="600" y="106" text-anchor="middle" fill="rgba(255,255,255,0.25)" font-family="ui-monospace,Menlo,monospace" font-size="13">ContextVault — zsh</text>
+
+  <!-- Left bar -->
+  <rect x="80" y="122" width="60" height="548" fill="#0d0d0d" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>
+  <rect x="102" y="150" width="16" height="16" rx="3" fill="#3B82F6" opacity="0.9"/>
+  <text x="110" y="175" text-anchor="middle" fill="rgba(255,255,255,0.15)" font-family="ui-monospace,Menlo,monospace" font-size="10">m</text>
+
+  <!-- Connection banner -->
+  <rect x="170" y="140" width="920" height="28" rx="6" fill="rgba(59,130,246,0.08)" stroke="rgba(59,130,246,0.15)"/>
+  <text x="190" y="158" fill="#3B82F6" font-family="ui-monospace,Menlo,monospace" font-size="11">⚡ MCP connected</text>
+  <text x="310" y="158" fill="rgba(255,255,255,0.3)" font-family="ui-monospace,Menlo,monospace" font-size="11">server  ·  contextvault  ·  pid 2841</text>
+
+  <!-- Tool 1: start -->
+  <text x="170" y="206" fill="#EA580C" font-family="ui-monospace,Menlo,monospace" font-size="13">[tool:start]</text>
+  <text x="340" y="206" fill="rgba(255,255,255,0.75)" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="500">start(agent_id: "scaff", session_id: "sess_01j…")</text>
+
+  <rect x="180" y="220" width="390" height="72" rx="8" fill="url(#mem-1)" stroke="rgba(234,88,12,0.12)"/>
+  <text x="200" y="246" fill="rgba(234,88,12,0.85)" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="600">context pack loaded</text>
+  <text x="200" y="266" fill="rgba(255,255,255,0.45)" font-family="ui-monospace,Menlo,monospace" font-size="11">architecture · decisions · file_map · conventions</text>
+  <text x="200" y="282" fill="rgba(255,255,255,0.25)" font-family="ui-monospace,Menlo,monospace" font-size="10">4 anchors · session-started</text>
+
+  <rect x="170" y="310" width="920" height="1" fill="rgba(255,255,255,0.05)"/>
+
+  <!-- Tool 2: remember -->
+  <text x="170" y="348" fill="#EA580C" font-family="ui-monospace,Menlo,monospace" font-size="13">[tool:remember]</text>
+  <text x="340" y="348" fill="rgba(255,255,255,0.75)" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="500">remember(content, kind: "file_map", paths, importance: 5)</text>
+
+  <rect x="180" y="362" width="920" height="60" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.06)"/>
+  <text x="200" y="386" fill="rgba(255,255,255,0.55)" font-family="ui-monospace,Menlo,monospace" font-size="12">JWT middleware → src/auth/middleware.ts</text>
+  <text x="200" y="406" fill="rgba(255,255,255,0.3)" font-family="ui-monospace,Menlo,monospace" font-size="11">kind: file_map  ·  paths: src/auth/middleware.ts  ·  tags: auth, jwt, middleware</text>
+
+  <rect x="170" y="440" width="920" height="1" fill="rgba(255,255,255,0.05)"/>
+
+  <!-- Tool 3: recall -->
+  <text x="170" y="478" fill="#EA580C" font-family="ui-monospace,Menlo,monospace" font-size="13">[tool:recall]</text>
+  <text x="340" y="478" fill="rgba(255,255,255,0.75)" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="500">recall("where is auth middleware", limit: 3)</text>
+
+  <!-- Results -->
+  <rect x="180" y="498" width="920" height="58" rx="8" fill="url(#mem-2)" stroke="rgba(59,130,246,0.12)"/>
+  <text x="200" y="520" fill="rgba(255,255,255,0.65)" font-family="ui-monospace,Menlo,monospace" font-size="12">1. src/auth/middleware.ts</text>
+  <text x="200" y="540" fill="rgba(255,255,255,0.35)" font-family="ui-monospace,Menlo,monospace" font-size="11">score 0.94  ·  kind: file_map  ·  path-token match</text>
+
+  <rect x="180" y="564" width="920" height="40" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.06)"/>
+  <text x="200" y="584" fill="rgba(255,255,255,0.5)" font-family="ui-monospace,Menlo,monospace" font-size="11">2. Decisions: use access/refresh token pair (score 0.67)</text>
+  <text x="200" y="598" fill="rgba(255,255,255,0.28)" font-family="ui-monospace,Menlo,monospace" font-size="10">kind: decision  ·  tags: auth  ·  previously recalled: 3</text>
+
+  <rect x="170" y="620" width="920" height="40" rx="6" fill="rgba(255,255,255,0.02)"/>
+  <text x="190" y="642" fill="rgba(255,255,255,0.25)" font-family="ui-monospace,Menlo,monospace" font-size="10">FTS5  ·  intent routing  ·  path/symbol boost  ·  kind diversity  ·  no embeddings  ·  all local</text>
+  <text x="190" y="654" fill="rgba(255,255,255,0.15)" font-family="ui-monospace,Menlo,monospace" font-size="10">claude code  ·  cursor  ·  opencode  ·  any MCP client</text>
+</svg>

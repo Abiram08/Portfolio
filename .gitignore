@@ -1,0 +1,17 @@
+.env
+.env.local
+.env*.local
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+.DS_Store
+*.log
+
+# personal
+CLAUDE.md
+prompt.md
+skill.md
+AGENTS.md
