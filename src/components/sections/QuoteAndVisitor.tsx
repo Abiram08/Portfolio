@@ -7,11 +7,18 @@ export function QuoteAndVisitor() {
   const [visitorCount, setVisitorCount] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch("/api/visitor")
+    const seen = localStorage.getItem("portfolio_visited");
+    const endpoint = seen ? "/api/visitor" : "/api/visitor?register=true";
+    fetch(endpoint)
       .then((r) => r.json())
-      .then((d) =>
-        setVisitorCount(typeof d.count === "number" ? d.count : null),
-      )
+      .then((d) => {
+        if (typeof d.count === "number") {
+          setVisitorCount(d.count);
+          if (!seen) localStorage.setItem("portfolio_visited", "true");
+        } else {
+          setVisitorCount(null);
+        }
+      })
       .catch(() => setVisitorCount(null));
   }, []);
 
