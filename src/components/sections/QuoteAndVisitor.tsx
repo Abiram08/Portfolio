@@ -44,7 +44,7 @@ export function QuoteAndVisitor() {
         ) : (
           <p className="text-sm text-[--fg-secondary]">
             You are the{" "}
-            <span className="font-display text-2xl font-semibold tabular-nums text-[--fg]">
+            <span className="text-sm font-semibold tabular-nums text-[--fg]">
               {visitorCount.toLocaleString()}
               <sup className="ml-0.5 text-xs font-normal text-[--fg-muted]">
                 {getOrdinal(visitorCount)}
