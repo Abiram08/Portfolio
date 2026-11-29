@@ -1,166 +1,187 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
-import { AnimatePresence, motion } from "motion/react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowUpRight, CornerDownLeft, Search } from "lucide-react";
+import { PROJECTS } from "@/data/projects";
 
-const COMMANDS = [
-  { label: "Home", id: "home", href: "/", section: "Page" },
-  { label: "Projects", id: "projects", href: "/projects", section: "Page" },
-  { label: "Blog", id: "blog", href: "/blog", section: "Page" },
-  { label: "Experience", id: "experience", scroll: "experience", section: "Section" },
-  { label: "Projects", id: "projects-section", scroll: "projects", section: "Section" },
-  { label: "Open Source", id: "open-source", scroll: "open-source", section: "Section" },
-  { label: "Skills", id: "skills", scroll: "skills", section: "Section" },
-  { label: "Blogs", id: "blogs", scroll: "blogs", section: "Section" },
-  { label: "GitHub", id: "github", href: "https://github.com/Abiram08", section: "External" },
-  { label: "Email", id: "email", href: "mailto:nellaiabiram08@gmail.com", section: "External" },
+type Command = {
+  id: string;
+  label: string;
+  group: "Pages" | "Projects" | "Links";
+  href?: string;
+  scroll?: string;
+  hint?: string;
+};
+
+const COMMANDS: Command[] = [
+  { id: "home", label: "Home", group: "Pages", href: "/" },
+  { id: "projects", label: "Projects", group: "Pages", href: "/projects" },
+  { id: "experience", label: "Experience", group: "Pages", scroll: "experience", hint: "section" },
+  { id: "stack", label: "Tech stack", group: "Pages", scroll: "skills", hint: "section" },
+  ...PROJECTS.map((p) => ({
+    id: `p-${p.slug}`,
+    label: p.name,
+    group: "Projects" as const,
+    href: `/projects/${p.slug}`,
+    hint: p.category,
+  })),
+  { id: "github", label: "GitHub", group: "Links", href: "https://github.com/Abiram08" },
+  { id: "x", label: "X / Twitter", group: "Links", href: "https://x.com/abiram028" },
+  { id: "email", label: "Email", group: "Links", href: "mailto:nellaiabiram08@gmail.com" },
+  { id: "resume", label: "Résumé", group: "Links", href: "/images/Abiram.pdf" },
 ];
 
+/** Opened with ⌘K / Ctrl K or the navbar search button. Deliberately no
+ *  open/close animation: keyboard-triggered and used often. */
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const router = useRouter();
+  const pathname = usePathname();
+  const listRef = useRef<HTMLDivElement>(null);
 
-  useHotkeys("meta+k,ctrl+k", (e) => {
-    e.preventDefault();
-    setOpen((prev) => !prev);
-  });
+  useHotkeys(
+    "meta+k,ctrl+k",
+    (e) => {
+      e.preventDefault();
+      setOpen((v) => !v);
+    },
+    { enableOnFormTags: true },
+  );
 
   useEffect(() => {
-    const openHandler = () => setOpen(true);
-    window.addEventListener("open-command-palette", openHandler);
-    return () => window.removeEventListener("open-command-palette", openHandler);
+    const onOpen = () => setOpen(true);
+    window.addEventListener("open-command-palette", onOpen);
+    return () => window.removeEventListener("open-command-palette", onOpen);
   }, []);
 
+  useEffect(() => {
+    if (!open) setQuery("");
+    document.documentElement.style.overflow = open ? "hidden" : "";
+  }, [open]);
+
   const filtered = useMemo(() => {
-    const q = query.toLowerCase();
+    const q = query.trim().toLowerCase();
+    if (!q) return COMMANDS;
     return COMMANDS.filter(
-      (c) =>
-        c.label.toLowerCase().includes(q) ||
-        c.section.toLowerCase().includes(q),
+      (c) => c.label.toLowerCase().includes(q) || c.hint?.toLowerCase().includes(q),
     );
   }, [query]);
 
-  const execute = useCallback((cmd: (typeof COMMANDS)[number]) => {
-    setOpen(false);
-    setQuery("");
-    if (cmd.href) {
-      if (cmd.href.startsWith("http") || cmd.href.startsWith("mailto")) {
+  useEffect(() => setSelected(0), [query]);
+
+  useEffect(() => {
+    listRef.current
+      ?.querySelector(`[data-index="${selected}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [selected]);
+
+  const execute = useCallback(
+    (cmd: Command) => {
+      setOpen(false);
+      if (cmd.scroll) {
+        if (pathname !== "/") router.push(`/#${cmd.scroll}`);
+        else document.getElementById(cmd.scroll)?.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      if (!cmd.href) return;
+      if (/^(https?:|mailto:)/.test(cmd.href) || cmd.href.endsWith(".pdf")) {
         window.open(cmd.href, "_blank", "noopener,noreferrer");
       } else {
         router.push(cmd.href);
       }
-    } else if (cmd.scroll) {
-      const el = document.getElementById(cmd.scroll);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
+    },
+    [pathname, router],
+  );
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const n = Math.max(filtered.length, 1);
+    if (e.key === "Escape") setOpen(false);
+    else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelected((i) => (i + 1) % n);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelected((i) => (i - 1 + n) % n);
+    } else if (e.key === "Enter" && filtered[selected]) {
+      e.preventDefault();
+      execute(filtered[selected]);
     }
-  }, [router]);
+  };
 
-  useEffect(() => {
-    setSelected(0);
-  }, [query]);
+  if (!open) return null;
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        return;
-      }
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setSelected((i) => (i + 1) % Math.max(filtered.length, 1));
-      }
-      if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelected((i) => (i - 1 + Math.max(filtered.length, 1)) % Math.max(filtered.length, 1));
-      }
-      if (e.key === "Enter" && filtered[selected]) {
-        execute(filtered[selected]);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, selected, filtered, execute]);
+  let index = -1;
+  const groups = (["Pages", "Projects", "Links"] as const)
+    .map((g) => ({ g, items: filtered.filter((c) => c.group === g) }))
+    .filter((x) => x.items.length);
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[20vh]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-        >
-          <div
-            className="fixed inset-0 bg-[--bg]/90"
-            onClick={() => setOpen(false)}
+    <div className="cmdk-root" role="dialog" aria-modal="true" aria-label="Command menu">
+      <div className="cmdk-backdrop" onClick={() => setOpen(false)} />
+      <div className="cmdk" onKeyDown={onKeyDown}>
+        <div className="cmdk-input">
+          <Search size={15} strokeWidth={1.75} aria-hidden />
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search pages, projects, links…"
+            aria-label="Search"
+            aria-controls="cmdk-list"
+            aria-activedescendant={filtered[selected] ? `cmd-${filtered[selected].id}` : undefined}
           />
-          <motion.div
-            className="relative bg-[--bg-card] rounded-lg shadow-2xl w-full max-w-[440px] overflow-hidden border border-[--line]"
-            initial={{ opacity: 0, y: -8, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-          >
-            <div className="px-4 py-3 flex items-center gap-3">
-              <span className="text-xs text-[--fg-muted]">⌘</span>
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type a command or section..."
-                className="flex-1 bg-transparent text-sm text-[--fg] placeholder:text-[--fg-muted] outline-none"
-                autoFocus
-              />
-            </div>
+          <kbd>esc</kbd>
+        </div>
 
-            <div
-              className="p-2 max-h-[320px] overflow-y-auto"
-              role="listbox"
-              aria-label="Command results"
-              aria-activedescendant={filtered[selected] ? `cmd-${filtered[selected].id}` : undefined}
-            >
-              {filtered.length === 0 ? (
-                <p className="px-3 py-4 text-xs text-[--fg-muted] text-center">
-                  No commands found.
-                </p>
-              ) : (
-                filtered.map((item, i) => (
+        <div ref={listRef} id="cmdk-list" className="cmdk-list" role="listbox">
+          {groups.length === 0 && <p className="cmdk-empty">No results for “{query}”</p>}
+          {groups.map(({ g, items }) => (
+            <div key={g} role="group" aria-label={g}>
+              <p className="cmdk-group">{g}</p>
+              {items.map((item) => {
+                index++;
+                const i = index;
+                const external = /^(https?:|mailto:)/.test(item.href ?? "") || item.href?.endsWith(".pdf");
+                return (
                   <button
                     key={item.id}
                     id={`cmd-${item.id}`}
                     type="button"
                     role="option"
+                    data-index={i}
                     aria-selected={i === selected}
+                    className="cmdk-item"
                     onClick={() => execute(item)}
-                    onMouseEnter={() => setSelected(i)}
-                    className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center justify-between ${
-                      i === selected
-                        ? "bg-[--accent-10] text-[--fg]"
-                        : "text-[--fg-secondary] hover:bg-[--bg-card-hover]"
-                    }`}
+                    onMouseMove={() => setSelected(i)}
                   >
                     <span>{item.label}</span>
-                    <span className="text-[10px] text-[--fg-muted]">
-                      {item.section}
+                    <span className="cmdk-hint">
+                      {item.hint}
+                      {external && <ArrowUpRight size={12} strokeWidth={1.75} aria-hidden />}
                     </span>
                   </button>
-                ))
-              )}
+                );
+              })}
             </div>
+          ))}
+        </div>
 
-            <div className="px-4 py-2 flex items-center justify-between text-[10px] text-[--fg-muted] border-t border-[--line]">
-              <span>↑↓ to navigate</span>
-              <span>↵ to select</span>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        <div className="cmdk-foot">
+          <span>
+            <kbd>↑</kbd> <kbd>↓</kbd> navigate
+          </span>
+          <span>
+            <kbd>
+              <CornerDownLeft size={10} strokeWidth={2} aria-hidden />
+            </kbd>{" "}
+            open
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }

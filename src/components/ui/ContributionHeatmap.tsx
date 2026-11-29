@@ -1,6 +1,11 @@
-"use client";
-
 import type { ContributionDay } from "@/lib/github";
+
+/**
+ * Server component: static markup only. It used to be a client component,
+ * which shipped every cell twice (HTML + serialized props) and hydrated
+ * 370+ nodes for a chart with no JS behaviour. Colours live in CSS
+ * (`.hm-cell[data-l]`), so each cell is a tiny <i>.
+ */
 
 type Props = {
   weeks: { contributionDays: ContributionDay[] }[];
@@ -10,153 +15,84 @@ type Props = {
   orgsContributed?: number;
 };
 
-/** Gray-only scale — never orange/blue. */
-function cellColor(level: ContributionDay["level"]): string {
-  switch (level) {
-    case "FOURTH_QUARTILE":
-      return "var(--fg)";
-    case "THIRD_QUARTILE":
-      return "color-mix(in srgb, var(--fg) 58%, transparent)";
-    case "SECOND_QUARTILE":
-      return "color-mix(in srgb, var(--fg) 36%, transparent)";
-    case "FIRST_QUARTILE":
-      return "color-mix(in srgb, var(--fg) 18%, transparent)";
-    default:
-      return "color-mix(in srgb, var(--fg) 6%, transparent)";
-  }
-}
-
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-const ROW_LABELS: Record<number, string> = {
-  0: "S",
-  2: "W",
-  4: "F",
+const LEVEL: Record<ContributionDay["level"], number> = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
 };
 
-export function ContributionHeatmap({
-  weeks,
-  totalContributions,
-  longestStreak,
-  currentStreak,
-  orgsContributed,
-}: Props) {
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+
+export function ContributionHeatmap({ weeks, totalContributions }: Props) {
   if (!weeks.length) {
-    return (
-      <p className="text-sm text-[--fg-muted]">No contribution data yet.</p>
-    );
+    return <p className="text-sm text-(--fg-muted)">No contribution data yet.</p>;
   }
+
+  // Index days once: grid[dayOfWeek][weekIndex]
+  const grid = DAYS.map(() => new Array<ContributionDay | null>(weeks.length).fill(null));
+  weeks.forEach((week, wi) => {
+    for (const day of week.contributionDays) {
+      grid[new Date(`${day.date}T00:00:00Z`).getUTCDay()][wi] = day;
+    }
+  });
+
+  const monthLabels = weeks.map((week, wi) => {
+    const day = week.contributionDays[0];
+    if (!day) return "";
+    const month = new Date(`${day.date}T00:00:00Z`).getUTCMonth();
+    const prev = wi > 0 ? weeks[wi - 1]?.contributionDays[0] : null;
+    const prevMonth = prev ? new Date(`${prev.date}T00:00:00Z`).getUTCMonth() : -1;
+    return month !== prevMonth ? MONTHS[month] : "";
+  });
 
   return (
     <div className="w-full min-w-0">
-      <div className="mb-5">
-        <p className="text-[10px] font-medium uppercase tracking-wide text-[--fg-muted]">
-          Contributions
-        </p>
-        <p className="mt-0.5 font-display text-2xl font-semibold tabular-nums text-[--fg]">
-          {totalContributions.toLocaleString()}
-        </p>
-      </div>
+      <p className="section-label" data-tone="red">Contributions</p>
+      <p className="hm-total">
+        <span>{totalContributions.toLocaleString()}</span> contributions in the last year
+      </p>
 
-        <div className="mb-1 flex w-full gap-0.5">
-          <span className="w-3 shrink-0" aria-hidden />
-          <div className="flex min-w-0 flex-1 gap-0.5">
-            {weeks.map((week, wi) => {
-              const day = week.contributionDays[0];
-              if (!day) return <div key={wi} className="min-w-0 flex-1" />;
-              const month = new Date(day.date + "T00:00:00").getMonth();
-              const prev = wi > 0 ? weeks[wi - 1]?.contributionDays[0] : null;
-              const prevMonth = prev
-                ? new Date(prev.date + "T00:00:00").getMonth()
-                : -1;
-              return (
-                <div
-                  key={wi}
-                  className="min-w-0 flex-1 text-[9px] leading-none text-[--fg-muted]"
-                >
-                  {month !== prevMonth ? MONTHS[month] : ""}
-                </div>
-              );
-            })}
+      <div className="hm" role="img" aria-label={`${totalContributions} contributions in the last year`}>
+        <div className="hm-row" aria-hidden>
+          {monthLabels.map((label, wi) => (
+            <span key={wi} className="hm-month">
+              {label}
+            </span>
+          ))}
+        </div>
+
+        {DAYS.map((d) => (
+          <div key={d} className="hm-row" aria-hidden>
+            {grid[d].map((day, wi) =>
+              day ? (
+                <i key={wi} className="hm-cell" data-l={LEVEL[day.level]} title={`${day.count} on ${day.date}`} />
+              ) : (
+                <i key={wi} className="hm-cell hm-empty" />
+              ),
+            )}
           </div>
-        </div>
-
-        <div className="flex w-full flex-col gap-0.5">
-          {([0, 1, 2, 3, 4, 5, 6] as const).map((dayIndex) => (
-            <div key={dayIndex} className="flex w-full items-center gap-0.5">
-              <span
-                className="w-3 shrink-0 text-right text-[9px] leading-none text-[--fg-muted]"
-                aria-hidden={!ROW_LABELS[dayIndex]}
-              >
-                {ROW_LABELS[dayIndex] ?? ""}
-              </span>
-              <div className="flex min-w-0 flex-1 gap-0.5">
-                {weeks.map((week, wi) => {
-                  const day = week.contributionDays[dayIndex];
-                  if (!day) {
-                    return (
-                      <div
-                        key={`${wi}-${dayIndex}`}
-                        className="aspect-square min-w-0 flex-1"
-                      />
-                    );
-                  }
-                  return (
-                    <div
-                      key={`${wi}-${dayIndex}`}
-                      title={`${day.count} on ${day.date}`}
-                      className="aspect-square min-w-0 flex-1 origin-center transition-transform duration-100 hover:scale-125"
-                      style={{
-                        backgroundColor: cellColor(day.level),
-                        borderRadius: "50%",
-                      }}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-3 flex items-center justify-end gap-1">
-          <span className="mr-0.5 text-[9px] text-[--fg-muted]">Less</span>
-          {(
-            [
-              "NONE",
-              "FIRST_QUARTILE",
-              "SECOND_QUARTILE",
-              "THIRD_QUARTILE",
-              "FOURTH_QUARTILE",
-            ] as const
-          ).map((level) => (
-            <div
-              key={level}
-              className="h-2 w-2"
-              style={{
-                backgroundColor: cellColor(level),
-                borderRadius: "50%",
-              }}
-            />
-          ))}
-          <span className="ml-0.5 text-[9px] text-[--fg-muted]">More</span>
-        </div>
-
-        <p className="mt-2 text-[10px] text-[--fg-muted]">
-          {totalContributions.toLocaleString()} contributions in the last year
-        </p>
+        ))}
       </div>
+
+      <div className="hm-foot">
+        <span>
+          Activity on{" "}
+          <a href="https://github.com/Abiram08" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+        </span>
+        <span className="hm-legend-row" aria-hidden>
+          Less
+          {[0, 1, 2, 3, 4].map((l) => (
+            <i key={l} className="hm-cell hm-legend" data-l={l} />
+          ))}
+          More
+        </span>
+      </div>
+
+    </div>
   );
 }

@@ -1,5 +1,22 @@
 export const EXPERIENCE = [
   {
+    role: "Rust & Solana Security Bootcamp",
+    org: "Rektoff",
+    period: "Cohort 6 · Ongoing",
+    location: "Remote",
+    employment: "Bootcamp",
+    current: true,
+    description:
+      "Currently in Rektoff's Rust and Solana security bootcamp (Cohort 6), learning Rust, Solana programs and how they get exploited and audited.",
+    bullets: [] as string[],
+    chips: ["Rust", "Solana", "Security"],
+    stack: [
+      { icon: "rust", color: "ffffff", name: "Rust" },
+      { icon: "solana", color: "9945FF", name: "Solana" },
+    ],
+    href: undefined,
+  },
+  {
     role: "Open Source Contributor",
     org: "WoC 5.0",
     period: "Feb 2026 – Apr 2026",
@@ -9,7 +26,7 @@ export const EXPERIENCE = [
     description:
       "Selected and worked on the project vacanza/python-holidays — an open world holidays framework for Python.",
     bullets: [
-      "2 PRs merged for Tamil Nadu and Telangana holiday localizations",
+      "2 PRs merged for Tamil and Telugu language localisation",
       "1 PR merged for a Tibetan calendar generator",
       "Reviewed issues and mentored first-time contributors during the program",
     ],
@@ -39,6 +56,7 @@ export const EXPERIENCE = [
     stack: [
       { icon: "figma", color: "F24E1E", name: "Figma" },
       { icon: "wordpress", color: "21759B", name: "WordPress" },
+      { icon: "elementor", color: "92003B", name: "Elementor" },
     ],
     href: undefined,
   },

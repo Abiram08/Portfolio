@@ -10,12 +10,15 @@ export function ThemeIcon({
   name,
   size = 16,
   className = "",
+  decorative = false,
 }: {
   icon: string;
   color: string;
   name?: string;
   size?: number;
   className?: string;
+  /** Parent already exposes the name, so skip the native tooltip. */
+  decorative?: boolean;
 }) {
   const [mounted, setMounted] = useState(false);
   const { resolvedTheme } = useTheme();
@@ -34,7 +37,7 @@ export function ThemeIcon({
   if (error) {
     return (
       <span
-        className={`inline-flex items-center justify-center text-[10px] text-[--fg-muted] ${className}`}
+        className={`inline-flex items-center justify-center text-[10px] text-(--fg-muted) ${className}`}
         style={{ width: size, height: size }}
       >
         ?
@@ -46,8 +49,8 @@ export function ThemeIcon({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`https://cdn.simpleicons.org/${icon}/${effective}`}
-      alt={name ?? ""}
-      title={name}
+      alt={decorative ? "" : (name ?? "")}
+      title={decorative ? undefined : name}
       width={size}
       height={size}
       className={className}

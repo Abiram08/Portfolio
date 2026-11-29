@@ -1,44 +1,63 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import { ThemeProvider } from "next-themes";
 
-import { LayoutGrid } from "@/components/layout/LayoutGrid";
-import { Navbar } from "@/components/nav/Navbar";
+import { AppChrome } from "@/components/layout/AppChrome";
+import { PixelPet } from "@/components/ui/PixelPet";
+import { fetchGitHubMeta } from "@/lib/github";
 import "./globals.css";
 
-const GeistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const GeistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const DESCRIPTION =
+  "Developer building tools where the interface matters as much as what runs underneath. Currently building Lorex and Quota.";
 
 export const metadata: Metadata = {
-  title: "Nellai Abiram",
-  description:
-    "20 · CS undergrad. Figuring my shit out. Frontend, open source, and shipping.",
+  metadataBase: new URL("https://abiram08.dev"),
+  title: {
+    default: "Nellai Abiram",
+    template: "%s — Nellai Abiram",
+  },
+  description: DESCRIPTION,
   openGraph: {
     title: "Nellai Abiram",
-    description: "20 · CS undergrad. Figuring my shit out.",
+    description: DESCRIPTION,
     siteName: "Nellai Abiram",
+    url: "/",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Nellai Abiram",
+    description: DESCRIPTION,
+    creator: "@abiram028",
   },
 };
 
-export default function RootLayout({
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e0e" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f7f4" },
+  ],
+};
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const meta = await fetchGitHubMeta("Abiram08");
+  const repoStars = meta.stars["portfolio"] ?? null;
+
   return (
     <html
       lang="en"
       className={`${GeistSans.variable} ${GeistMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preconnect" href="https://cdn.simpleicons.org" crossOrigin="" />
+        <link rel="dns-prefetch" href="https://github.com" />
+      </head>
       <body className={GeistSans.className}>
         <a href="#main-content" className="skip-nav">
           Skip to content
@@ -49,10 +68,8 @@ export default function RootLayout({
           defaultTheme="dark"
           enableSystem={false}
         >
-          <Navbar />
-          <LayoutGrid />
-
-          {children}
+          <AppChrome repoStars={repoStars}>{children}</AppChrome>
+          <PixelPet />
         </ThemeProvider>
       </body>
     </html>

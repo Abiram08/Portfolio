@@ -1,126 +1,67 @@
-"use client";
-
-import { motion } from "motion/react";
 import { EXPERIENCE } from "@/data/experience";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { ThemeIcon } from "@/components/ui/ThemeIcon";
+import { TipRow } from "@/components/ui/TipRow";
 
+/**
+ * One continuous timeline. Each role is a single row (dot, title,
+ * company | type | dates, chevron); opening it shows the description,
+ * bullets and the stack as icons (hover for the name). Open source PRs live in OpenSourcePRs.
+ */
 export function ExperienceSection() {
   return (
     <>
-      <SectionLabel number="01">Experience</SectionLabel>
+      <SectionLabel tone="navy" as="h2">
+        Experience
+      </SectionLabel>
 
-      <div className="mt-6">
-        {EXPERIENCE.map((entry, idx) => {
-          const isLast = idx === EXPERIENCE.length - 1;
-
-          return (
-            <motion.article
-              key={`${entry.role}-${entry.org}`}
-              className="relative flex gap-4"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{
-                duration: 0.35,
-                delay: idx * 0.05,
-                ease: [0.25, 1, 0.5, 1],
-              }}
-            >
-              {/* Timeline rail */}
-              <div className="relative flex w-3 shrink-0 flex-col items-center">
-                <span
-                  className="relative z-[1] mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{
-                    background: entry.current
-                      ? "var(--fg)"
-                      : "var(--bg)",
-                    border: entry.current
-                      ? "2px solid var(--fg)"
-                      : "2px solid var(--fg-muted)",
-                    boxShadow: entry.current
-                      ? "0 0 0 3px var(--accent-10)"
-                      : undefined,
-                  }}
-                  aria-hidden
-                />
-                {!isLast && (
-                  <span
-                    className="absolute top-4 bottom-0 w-px"
-                    style={{ background: "var(--line)" }}
-                    aria-hidden
-                  />
-                )}
-              </div>
-
-              {/* Content */}
-              <div className={`min-w-0 flex-1 ${isLast ? "pb-0" : "pb-10"}`}>
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-                  <div className="min-w-0">
-                    <h3 className="text-[15px] font-semibold leading-snug text-[--fg]">
-                      {entry.role}
-                      <span className="font-normal text-[--fg-muted]">
-                        {" "}
-                        ·{" "}
-                        {entry.href ? (
-                          <a
-                            href={entry.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-[--fg-secondary] transition-colors"
-                          >
-                            {entry.org}
-                          </a>
-                        ) : (
-                          entry.org
-                        )}
+      <div className="exp-timeline">
+        {EXPERIENCE.map((entry) => (
+          <Disclosure
+            key={`${entry.role}-${entry.org}`}
+            className={entry.current ? "exp-role exp-role--current" : "exp-role"}
+            label={`${entry.role} at ${entry.org}, ${entry.period}. Show details`}
+            summary={
+              <>
+                <span className="exp-dot" aria-hidden />
+                <span className="exp-role-text">
+                  <span className="exp-title">{entry.role}</span>
+                  <span className="exp-meta">
+                    <span>{entry.org}</span>
+                    <i aria-hidden />
+                    <span>{entry.employment}</span>
+                    <i aria-hidden className="exp-meta-sep" />
+                    <span className="exp-period">{entry.period}</span>
+                  </span>
+                </span>
+              </>
+            }
+          >
+            <p className="exp-desc">{entry.description}</p>
+            {entry.bullets.length > 0 && (
+              <ul className="exp-bullets">
+                {entry.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            )}
+            {entry.stack.length > 0 && (
+              <TipRow className="exp-icons-wrap">
+                <ul className="pcard-icons" aria-label="Worked with">
+                  {entry.stack.map((st) => (
+                    <li key={st.name} className="tech-icon tech-icon-sm" tabIndex={0} aria-label={st.name}>
+                      <ThemeIcon icon={st.icon} color={st.color} name={st.name} size={18} decorative />
+                      <span className="tech-tooltip" role="tooltip">
+                        {st.name}
                       </span>
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[--fg-muted]">
-                      {entry.location}
-                      {entry.employment ? `, ${entry.employment}` : ""}
-                    </p>
-                  </div>
-                  <time className="shrink-0 text-xs tabular-nums text-[--fg-muted] sm:pt-0.5">
-                    {entry.period}
-                  </time>
-                </div>
-
-                <p className="mt-3 max-w-[54ch] text-sm leading-relaxed text-[--fg-secondary]">
-                  {entry.description}
-                </p>
-
-                {entry.bullets.length > 0 && (
-                  <ul className="mt-3 max-w-[54ch] space-y-1.5">
-                    {entry.bullets.map((b) => (
-                      <li
-                        key={b}
-                        className="flex gap-3 text-sm leading-relaxed text-[--fg-secondary]"
-                      >
-                        <span className="shrink-0 text-[--fg-muted]" aria-hidden>•</span>
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {entry.stack.length > 0 && (
-                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                    {entry.stack.map((s) => (
-                      <ThemeIcon
-                        key={s.icon}
-                        icon={s.icon}
-                        color={s.color}
-                        name={s.name}
-                        size={18}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </motion.article>
-          );
-        })}
+                    </li>
+                  ))}
+                </ul>
+              </TipRow>
+            )}
+          </Disclosure>
+        ))}
       </div>
     </>
   );

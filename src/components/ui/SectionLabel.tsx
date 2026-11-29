@@ -1,20 +1,22 @@
+export type Tone = "red" | "violet" | "blue" | "navy";
+
+/** Section heading: bio-sized text in a tinted chip (same language as the bio links). */
 export function SectionLabel({
   children,
-  number,
+  tone = "violet",
+  as: Tag = "p",
   className = "",
 }: {
   children: React.ReactNode;
+  tone?: Tone;
+  as?: "p" | "h2" | "h3";
+  /** @deprecated numbering removed from the design */
   number?: string;
   className?: string;
 }) {
   return (
-    <p
-      className={`mb-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[--fg-muted] ${className}`}
-    >
-      {number && (
-        <span className="mr-2 font-mono tabular-nums opacity-50">#{number.replace(/^0+/, "")}</span>
-      )}
+    <Tag className={`section-label ${className}`.trim()} data-tone={tone}>
       {children}
-    </p>
+    </Tag>
   );
 }

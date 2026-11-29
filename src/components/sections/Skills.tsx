@@ -1,45 +1,27 @@
-"use client";
-
-import { motion } from "motion/react";
 import { SKILLS_ICONS } from "@/data/stack";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { ThemeIcon } from "@/components/ui/ThemeIcon";
+import { TipRow } from "@/components/ui/TipRow";
 
 export function SkillsSection() {
   return (
     <>
-      <SectionLabel number="04">Skills</SectionLabel>
-      <h2 className="font-display text-xl font-bold text-[--fg] md:text-2xl">
-        Tools I use
-      </h2>
-      <p className="mt-2 max-w-[44ch] text-sm text-[--fg-secondary]">
-        Languages, frameworks, and tools I reach for most.
-      </p>
-
-      <div className="mt-7 flex flex-wrap gap-2">
-        {SKILLS_ICONS.map((skill, idx) => (
-          <motion.div
+      <SectionLabel tone="red" as="h2">Tech stack</SectionLabel>
+      <TipRow className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-4">
+        {SKILLS_ICONS.map((skill, index) => (
+          <div
             key={skill.name}
-            initial={{ opacity: 0, y: 6 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{
-              duration: 0.25,
-              delay: Math.min(idx * 0.01, 0.25),
-            }}
-            className="tech-chip !gap-2 !px-3 !py-2"
-            title={skill.name}
+            className="tech-icon group stagger-item"
+            tabIndex={0}
+            style={{ "--i": Math.min(index, 12) } as React.CSSProperties}
+            role="img"
+            aria-label={skill.name}
           >
-            <ThemeIcon
-              icon={skill.icon}
-              color={skill.color}
-              name={skill.name}
-              size={14}
-            />
-            <span className="text-xs text-[--fg-secondary]">{skill.name}</span>
-          </motion.div>
+            <ThemeIcon icon={skill.icon} color={skill.color} size={30} />
+            <span className="tech-tooltip" role="tooltip">{skill.name}</span>
+          </div>
         ))}
-      </div>
+      </TipRow>
     </>
   );
 }

@@ -1,17 +1,33 @@
-.env
-.env.local
-.env*.local
+# dependencies
 node_modules/
+
+# next.js build output
 .next/
 out/
-*.tsbuildinfo
 next-env.d.ts
-.vercel/
-.DS_Store
-*.log
+*.tsbuildinfo
 
-# personal
+# env (keep the example)
+.env*
+!.env.example
+
+# vercel
+.vercel/
+
+# logs + OS
+*.log
+.DS_Store
+Thumbs.db
+
+# local AI tooling / notes (not part of the site)
+.claude/
+.agents/
+.commandcode/
+skills-lock.json
 CLAUDE.md
+AGENTS.md
 prompt.md
 skill.md
-AGENTS.md
+
+# code + images the site no longer uses (kept locally for reference)
+_unused/

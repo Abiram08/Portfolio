@@ -1,57 +1,80 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Github } from "lucide-react";
+import { Github, Search } from "lucide-react";
 import { ThemeToggle } from "@/components/nav/ThemeToggle";
 
-export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+const TABS = [
+  { href: "/", name: "Home" },
+  { href: "/projects", name: "Projects" },
+];
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+const REPO = "https://github.com/Abiram08/Portfolio";
+
+/** Top bar: plain text page links, actions. Sticky, borderless. */
+export function Navbar({ repoStars }: { repoStars: number | null }) {
+  const pathname = usePathname();
+  const [mod, setMod] = useState("Ctrl");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 6);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setMod("⌘");
   }, []);
 
   return (
-    <header
-      className="sticky top-0 z-50 w-full transition-all duration-200"
-      style={{
-        backgroundColor: scrolled
-          ? "color-mix(in srgb, var(--bg) 85%, transparent)"
-          : "var(--bg)",
-        borderBottom: `1px solid ${scrolled ? "var(--line)" : "transparent"}`,
-        backdropFilter: scrolled ? "blur(14px)" : "none",
-      }}
-    >
-      <nav
-        className="mx-auto flex h-12 w-full max-w-[var(--content-max)] items-center justify-between px-4 sm:px-6"
-        aria-label="Primary"
-      >
+    <header className="titlebar">
+      <nav className="tb-tabs" aria-label="Primary">
+        {TABS.map((tab) => (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            className="tb-tab"
+            aria-current={isActive(pathname, tab.href) ? "page" : undefined}
+          >
+            {tab.name}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="tb-actions">
+        <button
+          type="button"
+          className="nav-search"
+          onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
+          aria-label={`Search (${mod} K)`}
+        >
+          <Search size={14} strokeWidth={1.75} aria-hidden />
+          <span className="nav-kbds" aria-hidden>
+            <kbd>{mod}</kbd>
+            <kbd>K</kbd>
+          </span>
+        </button>
+
         <a
-          href="https://github.com/Abiram08"
+          href={REPO}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sm font-mono text-[--fg-muted] transition-colors hover:text-[--fg]"
+          className="nav-gh"
+          aria-label={
+            repoStars !== null
+              ? `Portfolio source on GitHub, ${repoStars} ${repoStars === 1 ? "star" : "stars"}`
+              : "Portfolio source on GitHub"
+          }
+          title={repoStars !== null ? `Star this portfolio on GitHub (${repoStars})` : "Source on GitHub"}
         >
-          @abiram08
+          <Github size={15} strokeWidth={1.75} aria-hidden />
+          {repoStars !== null && <span>{repoStars}</span>}
         </a>
 
-        <div className="flex items-center gap-2">
-          <a
-            href="https://github.com/Abiram08/Portfolio"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[--fg-muted] transition-colors hover:bg-[--bg-card-hover] hover:text-[--fg]"
-            aria-label="Portfolio source"
-          >
-            <Github size={16} strokeWidth={1.75} />
-          </a>
+        <span className="nav-sep" aria-hidden />
 
-          <ThemeToggle />
-        </div>
-      </nav>
+        <ThemeToggle />
+      </div>
     </header>
   );
 }

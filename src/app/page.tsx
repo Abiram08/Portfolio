@@ -1,59 +1,48 @@
-import { IndexSidebar } from "@/components/nav/IndexSidebar";
-import { HeroCover } from "@/components/hero/HeroCover";
 import HeroSection from "@/components/hero/HeroSection";
 import { ExperienceSection } from "@/components/sections/Experience";
-import { ProjectsSection } from "@/components/sections/Projects";
 import { OpenSourceSection } from "@/components/sections/OpenSource";
+import { ProjectsSection } from "@/components/sections/Projects";
 import { SkillsSection } from "@/components/sections/Skills";
-import { BlogsSection } from "@/components/sections/Blogs";
-import { LogsSection } from "@/components/sections/Logs";
+import { OpenSourcePRsSection } from "@/components/sections/OpenSourcePRs";
 import { QuoteAndVisitor } from "@/components/sections/QuoteAndVisitor";
+import { Presence } from "@/components/sections/Presence";
 import { Section } from "@/components/ui/Section";
-
 import { Footer } from "@/footer/Footer";
 
 export default function HomePage() {
   return (
-    <>
-      <IndexSidebar />
-
-      <main id="main-content" className="content-rail">
-        <HeroCover />
-
-        <div className="relative">
+    <main id="main-content" className="content-rail">
+      <div className="relative">
+        <Section id="intro" className="portfolio-section--intro" animate={false}>
           <HeroSection />
-
-          <Section id="experience">
-            <ExperienceSection />
-          </Section>
-
-          <Section id="projects">
-            <ProjectsSection limit={3} />
-          </Section>
-
-          <Section id="open-source">
+          <Presence />
+          <div id="contributions" className="intro-contributions">
             <OpenSourceSection />
-          </Section>
+          </div>
+        </Section>
 
-          <Section id="skills">
-            <SkillsSection />
-          </Section>
+        <Section id="projects">
+          <ProjectsSection />
+        </Section>
 
-          <Section id="blogs">
-            <BlogsSection />
-          </Section>
+        <Section id="experience">
+          <ExperienceSection />
+        </Section>
 
-          <Section id="logs" className="scroll-mt-24">
-            <LogsSection />
-          </Section>
+        <Section id="open-source">
+          <OpenSourcePRsSection />
+        </Section>
 
-          <Section>
-            <QuoteAndVisitor />
-          </Section>
+        <Section id="skills">
+          <SkillsSection />
+        </Section>
 
-          <Footer />
-        </div>
-      </main>
-    </>
+        <Section>
+          <QuoteAndVisitor />
+        </Section>
+
+        <Footer />
+      </div>
+    </main>
   );
 }

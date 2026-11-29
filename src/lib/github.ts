@@ -92,6 +92,62 @@ function mapWeeks(raw: GraphQLWeek[]): ContributionWeek[] {
   }));
 }
 
+/** GitHub's public profile calendar works when GraphQL credentials are unavailable. */
+async function fetchPublicContributions(username: string): Promise<ContributionData> {
+  const response = await fetch(
+    `https://github.com/users/${encodeURIComponent(username)}/contributions`,
+    { next: { revalidate: 1800 } },
+  );
+
+  if (!response.ok) {
+    throw new Error(`Public contributions HTTP ${response.status}`);
+  }
+
+  const html = await response.text();
+  const cells = html.matchAll(
+    /<td\b(?=[^>]*\bdata-date="(\d{4}-\d{2}-\d{2})")(?=[^>]*\bdata-level="([0-4])")[^>]*><\/td>\s*<tool-tip\b[^>]*>([^<]*)<\/tool-tip>/g,
+  );
+  const levels: ContributionDay["level"][] = [
+    "NONE",
+    "FIRST_QUARTILE",
+    "SECOND_QUARTILE",
+    "THIRD_QUARTILE",
+    "FOURTH_QUARTILE",
+  ];
+  const weeks = new Map<string, ContributionDay[]>();
+  let totalContributions = 0;
+
+  for (const cell of cells) {
+    const [, date, rawLevel, tooltip] = cell;
+    const countMatch = tooltip.match(/^(\d+) contributions?\b/);
+    if (!countMatch && !tooltip.startsWith("No contributions")) {
+      throw new Error(`Unrecognized public contribution count for ${date}`);
+    }
+
+    const count = countMatch ? Number(countMatch[1]) : 0;
+    const day = new Date(`${date}T00:00:00Z`);
+    day.setUTCDate(day.getUTCDate() - day.getUTCDay());
+    const weekStart = day.toISOString().slice(0, 10);
+    const contributionDays = weeks.get(weekStart) ?? [];
+    contributionDays.push({ date, count, level: levels[Number(rawLevel)] });
+    weeks.set(weekStart, contributionDays);
+    totalContributions += count;
+  }
+
+  if (weeks.size === 0) {
+    throw new Error("Public contribution calendar has no dated cells");
+  }
+
+  return {
+    totalContributions,
+    weeks: [...weeks.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, contributionDays]) => ({
+        contributionDays: contributionDays.sort((a, b) => a.date.localeCompare(b.date)),
+      })),
+  };
+}
+
 function calculateStreaks(weeks: ContributionWeek[]): {
   currentStreak: number;
   longestStreak: number;
@@ -140,8 +196,12 @@ function emptyStats(): GitHubStats {
  * 1) GraphQL contribution calendar
  * 2) REST search for all PRs authored by the user
  */
-export async function fetchGitHubStats(username: string): Promise<GitHubStats> {
+export async function fetchGitHubStats(
+  username: string,
+  options: { includePRs?: boolean } = {},
+): Promise<GitHubStats> {
   const token = process.env.GITHUB_TOKEN?.trim();
+  const includePRs = options.includePRs ?? true;
 
   // ——— Contributions (GraphQL) ———
   let contributions: ContributionData = {
@@ -149,7 +209,7 @@ export async function fetchGitHubStats(username: string): Promise<GitHubStats> {
     weeks: [],
   };
 
-  try {
+  if (token) try {
     const graphqlResponse = await fetch(GITHUB_GRAPHQL, {
       method: "POST",
       headers: {
@@ -189,6 +249,14 @@ export async function fetchGitHubStats(username: string): Promise<GitHubStats> {
     console.error("[github] GraphQL fetch failed", e);
   }
 
+  if (!contributions.weeks.length) {
+    try {
+      contributions = await fetchPublicContributions(username);
+    } catch (e) {
+      console.error("[github] Public contribution fetch failed", e);
+    }
+  }
+
   const { currentStreak, longestStreak } = calculateStreaks(
     contributions.weeks,
   );
@@ -200,7 +268,7 @@ export async function fetchGitHubStats(username: string): Promise<GitHubStats> {
   let totalPRs = 0;
   let orgsContributed = 0;
 
-  try {
+  if (includePRs) try {
     // Primary: all PRs authored by user, newest first
     const prUrl = `${GITHUB_REST}/search/issues?q=${encodeURIComponent(
       `author:${username} type:pr`,
@@ -298,4 +366,108 @@ export async function fetchGitHubStats(username: string): Promise<GitHubStats> {
     currentStreak,
     orgsContributed,
   };
+}
+
+/**
+ * Every PR authored by `username`, newest first, for /open-source.
+ * Returns null on any failure so callers can fall back to static data.
+ */
+export async function fetchAuthoredPRs(
+  username: string,
+): Promise<import("@/data/prs").PR[] | null> {
+  const token = process.env.GITHUB_TOKEN?.trim();
+  const url = `${GITHUB_REST}/search/issues?q=${encodeURIComponent(
+    `author:${username} type:pr`,
+  )}&sort=created&order=desc&per_page=100`;
+
+  try {
+    const res = await fetch(url, {
+      headers: authHeaders(token),
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) {
+      console.error("[github] authored PRs HTTP", res.status);
+      return null;
+    }
+    const data = await res.json();
+    return (data.items ?? []).map(
+      (pr: {
+        title: string;
+        html_url: string;
+        repository_url: string;
+        created_at: string;
+        state: string;
+        pull_request?: { merged_at: string | null };
+      }) => ({
+        title: pr.title,
+        url: pr.html_url,
+        repo: extractOwnerRepo(pr.repository_url),
+        date: pr.created_at.slice(0, 10),
+        state: pr.pull_request?.merged_at
+          ? "merged"
+          : pr.state === "open"
+            ? "open"
+            : "closed",
+      }),
+    );
+  } catch (e) {
+    console.error("[github] authored PRs failed", e);
+    return null;
+  }
+}
+
+export type GitHubMeta = {
+  followers: number | null;
+  /** lowercase repo name → stargazers */
+  stars: Record<string, number>;
+};
+
+/**
+ * Follower count (navbar) + per-repo stars (project cards). Two cached
+ * requests per hour. Never throws: failures just hide the numbers.
+ */
+export async function fetchGitHubMeta(username: string): Promise<GitHubMeta> {
+  const token = process.env.GITHUB_TOKEN?.trim();
+  const opts = { headers: authHeaders(token), next: { revalidate: 3600 } };
+  const meta: GitHubMeta = { followers: null, stars: {} };
+
+  const [user, repos] = await Promise.allSettled([
+    fetch(`${GITHUB_REST}/users/${username}`, opts).then((r) => (r.ok ? r.json() : null)),
+    fetch(`${GITHUB_REST}/users/${username}/repos?per_page=100&type=owner`, opts).then((r) =>
+      r.ok ? r.json() : null,
+    ),
+  ]);
+
+  if (user.status === "fulfilled" && typeof user.value?.followers === "number") {
+    meta.followers = user.value.followers;
+  }
+  if (repos.status === "fulfilled" && Array.isArray(repos.value)) {
+    for (const repo of repos.value as { name: string; stargazers_count: number }[]) {
+      meta.stars[repo.name.toLowerCase()] = repo.stargazers_count;
+    }
+  }
+  return meta;
+}
+
+/** Stars for a full repo URL like https://github.com/Abiram08/Lorex */
+export function starsFor(meta: GitHubMeta, repoUrl: string): number | undefined {
+  const name = repoUrl.split("/").filter(Boolean).pop()?.toLowerCase();
+  return name ? meta.stars[name] : undefined;
+}
+
+/** Repo description for the open source list (cached a day). */
+export async function fetchRepoDescription(repo: string): Promise<string | null> {
+  const token = process.env.GITHUB_TOKEN?.trim();
+  try {
+    const res = await fetch(`${GITHUB_REST}/repos/${repo}`, {
+      headers: authHeaders(token),
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { description?: string | null };
+    return data.description?.trim() || null;
+  } catch {
+    return null;
+  }
 }

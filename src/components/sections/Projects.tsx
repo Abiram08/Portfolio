@@ -1,36 +1,28 @@
-"use client";
-
-import { motion } from "motion/react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { PROJECTS } from "@/data/projects";
 import ProjectCard from "@/components/ui/ProjectCard";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { fetchGitHubMeta, starsFor } from "@/lib/github";
 
-export function ProjectsSection({ limit }: { limit?: number }) {
+/** Home: featured tools only (Lorex + Quota). */
+export async function ProjectsSection() {
   const featured = PROJECTS.filter((p) => p.featured);
-  const displayed = limit ? featured.slice(0, limit) : featured;
+  const meta = await fetchGitHubMeta("Abiram08");
 
   return (
     <>
-      <SectionLabel number="02">Projects</SectionLabel>
-      <h2 className="font-display text-xl font-bold text-[--fg] md:text-2xl">
-        Projects
-      </h2>
+      <div className="section-head">
+        <SectionLabel tone="violet" as="h2">Featured work</SectionLabel>
+        <Link href="/projects" className="text-link">
+          All projects
+          <ArrowRight size={12} strokeWidth={1.75} aria-hidden />
+        </Link>
+      </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-        {displayed.map((project, i) => (
-          <motion.div
-            key={project.name}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{
-              duration: 0.35,
-              delay: i * 0.05,
-              ease: [0.25, 1, 0.5, 1],
-            }}
-          >
-            <ProjectCard project={project} />
-          </motion.div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {featured.map((project) => (
+          <ProjectCard key={project.slug} project={project} stars={starsFor(meta, project.repo)} />
         ))}
       </div>
     </>
