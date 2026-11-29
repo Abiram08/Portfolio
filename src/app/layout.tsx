@@ -12,7 +12,7 @@ const DESCRIPTION =
   "Developer building tools where the interface matters as much as what runs underneath. Currently building Lorex and Quota.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://abiram08.dev"),
+  metadataBase: new URL("https://www.abiram08.dev"),
   title: {
     default: "Nellai Abiram",
     template: "%s — Nellai Abiram",
