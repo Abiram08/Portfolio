@@ -4175,6 +4175,56 @@
     .stars-travel path,
     .stars-travel[data-playing] path { animation-play-state: paused; }
   }
+
+  /* ── V17: contribution graph = calendar year, scrolls sideways ── */
+  .hm-scroll {
+    --hm-cell: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 2px 0 0.625rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .hm-scroll::-webkit-scrollbar { height: 6px; }
+  .hm-scroll::-webkit-scrollbar-track { background: transparent; }
+  .hm-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--line-strong); }
+
+  .hm-scroll .hm {
+    width: max-content;
+    padding-right: 1.25rem; /* the last month label overhangs its column */
+  }
+
+  .hm-scroll .hm-cell,
+  .hm-scroll .hm-month {
+    flex: none;
+    width: var(--hm-cell);
+  }
+
+  .hm-scroll .hm-cell { height: var(--hm-cell); }
+
+  @media (max-width: 640px) {
+    .hm-scroll { --hm-cell: 0.625rem; }
+  }
+
+  /* Contribution graph: one shared tooltip (same pill as .tech-tooltip),
+     fixed over the hovered cell so the sideways scroller can't clip it. */
+  .hm-tip {
+    position: fixed;
+    bottom: auto;
+    transform: translate(-50%, calc(-100% - 0.35rem)) scale(0.97);
+  }
+
+  .hm-tip[data-open] {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 0.55rem)) scale(1);
+    transition-delay: 280ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hm-tip { transition: none; }
+  }
+
 }
 
 @layer utilities {
